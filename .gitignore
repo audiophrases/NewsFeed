@@ -4,6 +4,6 @@ node_modules/
 .dev.vars
 .wrangler/
 
-# The Android app: build output, and its signing key (keep a copy of it, but not in git)
+# The Android app's build output (its signing key, android/newsfeed.keystore, is committed so
+# that any computer can build updates of the installed app)
 android/build/
-android/*.keystore

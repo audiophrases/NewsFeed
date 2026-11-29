@@ -183,9 +183,10 @@ subscription you're signed in to).
 
 - **Build it** on the PC that builds Play the News, the same way (no Gradle):
   `powershell -ExecutionPolicy Bypass -File android\build.ps1`, then install
-  `android\build\newsfeed.apk` (`adb install -r …`, or copy it to the phone and open it). The
-  first build makes a signing key, `android\newsfeed.keystore`: keep a copy, as updates must be
-  signed with it (it isn't committed).
+  `android\build\newsfeed.apk` (`adb install -r …`, or copy it to the phone and open it). Updates
+  must be signed with the same key, `android\newsfeed.keystore`, which is committed so that any
+  computer can build them (the build makes a new one only if it is missing, and an app signed
+  with a new key has to be uninstalled before it installs).
 - **Changes reach the app when you build it again.** The build puts `public/`, `lib/` and
   `sources.json` into the app, so a push that redeploys Render doesn't change the app.
 - **Sync**: the sync service's address is `sync_url` in `android/res/values/strings.xml`. The app

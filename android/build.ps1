@@ -5,15 +5,18 @@
 # The app carries NewsFeed's page and the API it runs on the phone (public/, lib/, sources.json),
 # so build it again after changing those for the app to have the change.
 $ErrorActionPreference = "Stop"
-$SDK     = "C:\Users\Admin\AppData\Local\Android\Sdk"
+$SDK     = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
 $BT      = "$SDK\build-tools\36.1.0"
 $ANDROID = "$SDK\platforms\android-36.1\android.jar"
-$KEYTOOL = "C:\Program Files\Java\jdk-26.0.1\bin\keytool.exe"
+# keytool comes with the JDK that gives javac (on the PATH, or under JAVA_HOME).
+$KEYTOOL = (Get-Command keytool -ErrorAction SilentlyContinue).Source
+if (-not $KEYTOOL -and $env:JAVA_HOME) { $KEYTOOL = "$env:JAVA_HOME\bin\keytool.exe" }
 $P       = $PSScriptRoot
 $B       = "$P\build"
 $REPO    = Split-Path $P -Parent
 # Keep this key: updates of the app must be signed with it (a new key means reinstalling, which
-# loses what the app keeps on the phone). It is not committed to the repository.
+# loses what the app keeps on the phone). It is committed to the repository so that every
+# computer that builds the app signs it with the same key.
 $KS      = "$P\newsfeed.keystore"
 
 $buildTarget = [System.IO.Path]::GetFullPath($B)
