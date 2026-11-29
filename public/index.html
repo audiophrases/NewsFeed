@@ -107,18 +107,27 @@
         <button id="text-larger" class="icon text-size" aria-label="Larger text" title="Larger text (+)"><svg><use href="#i-add"/></svg></button>
         <button id="full-screen" class="icon" aria-label="Full screen" aria-pressed="false" title="Full screen"><svg><use id="full-icon" href="#i-full"/></svg></button>
         <span class="spacer"></span>
+        <button id="find-open" class="icon" aria-label="Search in this article" title="Search in this article (Ctrl+F)"><svg><use href="#i-search"/></svg></button>
         <button id="full-text" class="icon" aria-label="Full text" title="Load the full article (f)"><svg><use href="#i-text"/></svg></button>
         <button id="view-site" class="icon" aria-label="The site’s page" aria-pressed="false" title="Show the site’s page here (w)"><svg><use href="#i-web"/></svg></button>
         <button id="toggle-read" class="icon" aria-label="Mark unread" title="Mark read / unread (m)"><svg><use href="#i-dot"/></svg></button>
         <button id="toggle-save" class="icon" aria-label="Save" title="Save for later (s)"><svg><use id="save-icon" href="#i-star-o"/></svg></button>
         <a id="open-original" class="icon" target="_blank" rel="noopener noreferrer" aria-label="Open original" title="Open original (o)"><svg><use href="#i-open"/></svg></a>
+        <!-- Search in the article: takes the bar's place while open. -->
+        <div id="find-bar" class="find-bar" role="search" hidden>
+          <input id="find-q" type="search" placeholder="Search in this article" autocomplete="off" enterkeyhint="search" aria-label="Search in this article">
+          <span id="find-count" class="find-count" aria-live="polite"></span>
+          <button id="find-prev" class="icon" aria-label="Previous match" title="Previous (Shift+Enter)"><svg><use href="#i-up"/></svg></button>
+          <button id="find-next" class="icon" aria-label="Next match" title="Next (Enter)"><svg><use href="#i-down"/></svg></button>
+          <button id="find-close" class="icon" aria-label="Close search" title="Close (Esc)"><svg><use href="#i-close"/></svg></button>
+        </div>
       </div>
       <div id="reader-body" class="reader-body">
         <div class="placeholder">
           <img src="/icon.svg" alt="">
           <p>Pick an article to read it here.</p>
           <p class="keys"><kbd>j</kbd> <kbd>k</kbd> next / previous · <kbd>s</kbd> save · <kbd>m</kbd> read / unread ·
-            <kbd>o</kbd> original · <kbd>f</kbd> full text · <kbd>w</kbd> the site’s page · <kbd>−</kbd> <kbd>+</kbd> text size · <kbd>/</kbd> search · <kbd>r</kbd> refresh</p>
+            <kbd>o</kbd> original · <kbd>f</kbd> full text · <kbd>w</kbd> the site’s page · <kbd>Ctrl</kbd>+<kbd>F</kbd> search in the article · <kbd>−</kbd> <kbd>+</kbd> text size · <kbd>/</kbd> search · <kbd>r</kbd> refresh</p>
         </div>
       </div>
     </article>

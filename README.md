@@ -107,7 +107,14 @@ Language **Node**, Build Command `npm install`, Start Command `node server.js`, 
   stories shown once, unread counts per source, refresh every 15 minutes, or pull the list
   down on a phone to update it now.
 - **Keyboard** – `j`/`k` next/previous, `s` save, `m` read/unread, `o` open original,
-  `f` full text, `w` the site's page, `-`/`+` text size, `/` search, `r` refresh.
+  `f` full text, `w` the site's page, `-`/`+` text size, `/` search, `Ctrl`+`F` search in the article, `r` refresh.
+- **Search in the article** – 🔍 in the reader's bar (or `Ctrl`+`F` with an article open) turns the
+  bar into a search field: matches in the headline and text are marked, accents and capitals aside
+  (`educacio` finds *Educació*), with a count; Enter and Shift+Enter (or the arrows) go from one to
+  the next, Esc closes. It keeps searching as you move to another article. It works the same in the
+  Android app, which has no browser search of its own; not on a site's own page shown in a frame.
+  On phones the bar's full-text button gives it room (full text loads by itself, and the reader
+  offers **Load full text** when it's needed).
 - **Text size** – **−** and **+** in the reader's bar make the article's headline and text
   smaller or larger (80% to 200%, remembered); the site's own page zooms along.
 - **Full screen** – the ⛶ button in the reader's bar hides NewsFeed's search bar while an article

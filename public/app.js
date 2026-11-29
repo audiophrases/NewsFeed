@@ -1604,6 +1604,129 @@ function renderSiteButton() {
   $('view-site').title = on ? 'Back to the reader (w)' : phone ? 'Open the article’s page (w)' : 'Show the site’s page here (w)';
 }
 
+// ---- search in the article --------------------------------------------------------------
+//
+// The reader bar's search (or Ctrl+F with an article open): the bar becomes a search field, and
+// matches in the headline and text are marked, accents and capitals aside, with Enter going from
+// one to the next. The same in the NewsFeed app, whose browser has no search of its own. A site's
+// own page shown in a frame can't be searched from here: it belongs to the other site.
+
+let findMarks = [];
+let findAt = -1;
+let findTimer = 0;
+let findObserver = null;
+
+const finding = () => !$('find-bar').hidden;
+
+function openFind() {
+  if (!selectedKey || !articleByKey(selectedKey)) return;
+  $('find-bar').closest('.reader-bar').classList.add('finding');
+  $('find-bar').hidden = false;
+  $('find-q').focus();
+  $('find-q').select();
+  runFind();
+  // The article's text can change while searching (the full text arriving, the next article).
+  if (!findObserver) {
+    findObserver = new MutationObserver(() => {
+      clearTimeout(findTimer);
+      findTimer = setTimeout(() => { if (finding()) runFind(); }, 150);
+    });
+  }
+  findObserver.observe($('reader-body'), { childList: true, subtree: true, characterData: true });
+}
+
+function closeFind() {
+  clearTimeout(findTimer);
+  findObserver?.disconnect();
+  clearFind();
+  $('find-count').textContent = '';
+  $('find-bar').hidden = true;
+  $('find-bar').closest('.reader-bar').classList.remove('finding');
+}
+
+function clearFind() {
+  for (const mark of $('reader-body').querySelectorAll('mark.find')) {
+    const parent = mark.parentNode;
+    mark.replaceWith(...mark.childNodes);
+    parent.normalize();
+  }
+  findMarks = [];
+  findAt = -1;
+}
+
+/** Where the article's words are: its headline and its text (not the reader's own lines). */
+const findScope = () => [$('reader-body').querySelector(':scope > h2'), $('reader-text')].filter(Boolean);
+
+/** A text without accents or capitals, and for each of its characters, where in the text it came from. */
+function foldMap(text) {
+  let folded = '';
+  const from = [];
+  for (let i = 0; i < text.length; i++) {
+    const f = fold(text[i]).replace(/\s/g, ' ');
+    folded += f;
+    for (let k = 0; k < f.length; k++) from.push(i);
+  }
+  return { folded, from };
+}
+
+function runFind() {
+  clearFind();
+  const term = fold($('find-q').value).replace(/\s+/g, ' ').trim();
+  const count = $('find-count');
+  if (!term) {
+    count.textContent = '';
+  } else if ($('reader').classList.contains('site-view')) {
+    count.textContent = '';
+    toast('Search works in the reader, not on the site’s own page');
+  } else {
+    for (const root of findScope()) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const node of nodes) {
+        const { folded, from } = foldMap(node.data);
+        const found = [];
+        for (let i = folded.indexOf(term); i >= 0; i = folded.indexOf(term, i + term.length)) {
+          found.push([from[i], from[i + term.length - 1] + 1]);
+        }
+        // From the last to the first, so the earlier ones' places in the text stay right.
+        for (let f = found.length - 1; f >= 0; f--) {
+          const range = document.createRange();
+          range.setStart(node, found[f][0]);
+          range.setEnd(node, found[f][1]);
+          range.surroundContents(el('mark', 'find'));
+        }
+      }
+    }
+    findMarks = findScope().flatMap(root => [...root.querySelectorAll('mark.find')]);
+    if (findMarks.length) goFind(0);
+    else count.textContent = '0/0';
+  }
+  // Its own marks aren't a change of the article.
+  findObserver?.takeRecords();
+}
+
+function goFind(i) {
+  if (!findMarks.length) return;
+  findMarks[findAt]?.classList.remove('current');
+  findAt = (i + findMarks.length) % findMarks.length;
+  const mark = findMarks[findAt];
+  mark.classList.add('current');
+  mark.scrollIntoView({ block: 'center' });
+  $('find-count').textContent = `${findAt + 1}/${findMarks.length}`;
+}
+
+/** Enter: the next match (Shift: the previous), after any search still waiting to run. */
+function findStep(delta) {
+  if (findTimer) {
+    clearTimeout(findTimer);
+    findTimer = 0;
+    runFind();
+    if (delta > 0) return;
+  }
+  goFind(findAt + delta);
+}
+
 function toggleRead() {
   if (!selectedKey) return;
   if (readKeys.has(selectedKey)) readKeys.delete(selectedKey);
@@ -3101,6 +3224,13 @@ function onQueryKey(e) {
 }
 
 function onKey(e) {
+  // Ctrl+F (Cmd+F) with an article open searches in it, as the browser's would in a page.
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'f' && selectedKey
+      && (!narrow() || document.body.classList.contains('reading')) && !e.target.closest('dialog')) {
+    e.preventDefault();
+    openFind();
+    return;
+  }
   if (e.target.closest('input, select, textarea, dialog') || e.metaKey || e.ctrlKey || e.altKey) {
     if (e.key === 'Escape' && e.target.id === 'q') {
       e.target.value = '';
@@ -3247,6 +3377,26 @@ async function start() {
   setupPullToRefresh();
   $('text-smaller').addEventListener('click', () => textSize(-1));
   $('text-larger').addEventListener('click', () => textSize(1));
+  $('find-open').addEventListener('click', openFind);
+  $('find-close').addEventListener('click', closeFind);
+  $('find-next').addEventListener('click', () => findStep(1));
+  $('find-prev').addEventListener('click', () => findStep(-1));
+  $('find-q').addEventListener('input', () => {
+    clearTimeout(findTimer);
+    findTimer = setTimeout(() => {
+      findTimer = 0;
+      runFind();
+    }, 150);
+  });
+  $('find-q').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      findStep(e.shiftKey ? -1 : 1);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeFind();
+    }
+  });
   $('full-screen').addEventListener('click', () => setFullRead(!fullRead));
   textSize(0);
   render();

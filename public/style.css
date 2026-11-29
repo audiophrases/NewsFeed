@@ -475,6 +475,34 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; }
 
 
 /* The smallest phones: eight buttons in the bar's one line. */
+/* Search in the article: the bar's buttons give way to the search while it's open. */
+.reader-bar.finding > :not(.find-bar) { display: none; }
+
+.find-bar { flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; }
+
+.find-bar input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--chip);
+  color: var(--text);
+  outline: none;
+}
+
+.find-count { min-width: 3.5em; padding: 0 4px; color: var(--muted); font-size: 13px; text-align: center; white-space: nowrap; }
+
+mark.find { background: rgba(253, 214, 99, .45); color: inherit; border-radius: 2px; }
+
+mark.find.current { background: #fdd663; color: #1f1f23; box-shadow: 0 0 0 2px #fdd663; }
+
+/* On phones the bar keeps to one line: full text loads by itself, and the reader offers it when needed. */
+@media (max-width: 480px) {
+  #full-text { display: none; }
+}
+
 @media (max-width: 380px) {
   .reader-bar { gap: 0; padding: 4px; }
   .reader-bar .icon { width: 36px; padding: 6px; }
